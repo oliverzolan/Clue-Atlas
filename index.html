@@ -1,15 +1,19 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Clue Atlas · Highways &amp; area codes</title>
-<meta name="description" content="Study highway signs, route numbers and telephone area codes on an interactive world map. Compare signs and practice by country or continent.">
+<title>Clue Atlas · Highways, area codes &amp; license plates</title>
+<meta name="description" content="Study highway signs, license plates and telephone area codes on an interactive world map. Compare signs and practice by country or continent.">
 <link rel="stylesheet" href="./atlas.css">
 <script defer src="./data/phone.js"></script>
 <script defer src="./data/highways.js"></script>
+<link rel="stylesheet" href="./plates.css">
+<script defer src="./data/plates.js"></script>
+<script defer src="./plate-art.js"></script>
+<script defer src="./plates.js"></script>
 <script defer src="./atlas.js"></script>
 </head><body>
 <header>
 <h1><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#124f48"/><g stroke="#c9f7da" stroke-width="1.4" fill="none"><circle cx="18" cy="18" r="12"/><ellipse cx="18" cy="18" rx="5.6" ry="12"/><path d="M6 18h24M8 11.5q10 5 20 0M8 24.5q10-5 20 0"/></g><circle cx="27" cy="9" r="4.5" fill="#fcd06d" stroke="#124f48" stroke-width="1.8"/></svg>Clue Atlas</h1>
-<div class="layers"><button id="highways" aria-pressed="true">Highways</button><button id="phones" aria-pressed="false">Area codes</button></div>
+<div class="layers"><button id="highways" aria-pressed="true">Highways</button><button id="phones" aria-pressed="false">Area codes</button><button id="plateTab" aria-pressed="false">License plates</button></div>
 <nav id="nav" aria-label="Continents"><button data-view="explorer">World</button><button data-view="Europe">Europe</button><button data-view="South America">South America</button><button data-view="Asia">Asia</button><button data-view="Africa">Africa</button><button data-view="North America">North America</button><button data-view="Oceania">Oceania</button></nav>
 <select id="scope" aria-label="Map coverage"><option value="explorer">GeoGuessr Explorer</option><option value="Europe">Europe</option><option value="South America">South America</option><option value="Asia">Asia</option><option value="Africa">Africa</option><option value="North America">North America</option><option value="Oceania">Oceania</option><option value="all">All countries</option></select><select id="picker" aria-label="Select country or territory"></select><button id="about">Sources &amp; coverage</button></header>
 <main>
@@ -27,7 +31,35 @@
 </div><div id="info"><span id="count"></span><button id="clear" hidden>Clear selection</button></div>
 <div id="list"></div>
 <div class="bottom"><span id="stats"></span><button id="about2" style="display:none">Sources</button><button class="solid" id="back">World map</button></div></aside></main>
+<section id="platePage" hidden aria-label="License plate guide">
+ <div class="plateWrap">
+  <div class="plateIntro">
+   <div><button id="plateBack" hidden></button><div class="eyebrow" id="plateKicker"></div><h2 id="plateTitle"></h2></div>
+   <div class="plateActions">
+    <button id="blurPlates" aria-pressed="false"><svg viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><circle cx="10" cy="10" r="7.5"/><path d="M10 2.5v15M13 6v8M16 8v4"/></svg> Blur plates</button>
+    <button id="platePractice" class="solid">Practice</button>
+   </div>
+  </div>
+  <div id="plateTools">
+   <input type="search" id="plateFind" placeholder="Search countries, regions or clues" aria-label="Search countries, regions or clues">
+   <select id="plateFilter" aria-label="Filter plate colors">
+    <option value="">All plate types</option><option value="WW">White pair</option><option value="WY">White front, yellow rear</option>
+    <option value="YY">Yellow pair</option><option value="KK">Black pair</option><option value="-W">Rear only</option>
+    <option value="other">Other colors</option>
+   </select>
+   <span id="plateCount" role="status"></span>
+  </div>
+  <div id="plateGrid"></div>
+  <div id="plateQuiz" hidden></div>
+  <div class="plateFoot">Illustrative passenger plates with invented numbers. Designs vary by region, year and vehicle type. <button id="plateSources">Sources &amp; coverage</button></div>
+ </div>
+</section>
 <dialog id="gallery"><div class="ghead"><button id="galleryClose" autofocus>Close</button><h2 id="galleryTitle"></h2><p id="galleryDesc"></p><input type="search" placeholder="Find a place or route" aria-label="Find a place or route" id="gallerySearch"></div><div id="galleryItems"></div></dialog><dialog id="docs"><button id="close">Close</button><h2>Reading the atlas</h2>
+<h3>License plates</h3>
+<p>The guide pairs front and rear passenger-car examples across all 117 Explorer locations. Use the color filter to compare similar cars. Blur softens the entire plate to approximate a distant view. Practice draws from your filtered list, with a separate round for each example.</p>
+<p>These original illustrations use invented registrations. Layouts, colors, typefaces, flags and seals are simplified. “No front plate” applies to the illustrated passenger example. The examples are selective, especially in countries with state and provincial designs. Cars can travel outside their registration area. The Christmas Island colors are tentative. Use these examples for recognition, not for registration or identification.</p>
+<p>Visual references include <a href="https://geohints.com/meta/licensePlates">GeoHints</a>, <a href="https://metatlas.cc/guides/infrastructure/licence-plates">Metatlas</a>, <a href="https://www.licenseplatemania.com/">License Plate Mania</a>, <a href="https://www.olavsplates.com/">Olav’s plates</a>, <a href="https://www.worldlicenseplates.com/">World License Plates</a>, <a href="https://signlore.org/en/licence-plates/christmas-island/">Signlore</a> and the <a href="https://kapo.tg.ch/public/upload/assets/139201/License%20plate%20Guide%20Asia%202023%20ENG%20ROADPOL.pdf">ROADPOL Asia guide</a>.</p>
+<p>Further examples from <a href="https://www.gov.uk/displaying-number-plates/rules-number-plates">Great Britain</a>, <a href="https://www.ontario.ca/laws/regulation/900628">Ontario</a>, <a href="https://www.alberta.ca/licence-plates">Alberta</a>, <a href="https://www.vicroads.vic.gov.au/registrations/number-plates/general-issue-plates">Victoria</a>, <a href="https://korlantas.polri.go.id/tak-ada-perbedaan-pelat-nomor-lama-dan-baru-pada-perubahan-tnkb/">Indonesia</a>, <a href="https://www.gov.br/transportes/pt-br/assuntos/transito/conteudo-contran/resolucoes/resolucao7802019.pdf/@@download/file">Brazil</a> and <a href="https://guamcourts.gov/compileroflaws/GCA/16gca/16gc007.PDF">Guam</a>.</p>
 <h3>Highways and street names</h3>
 <p>All 117 Explorer locations have a road clue. The highway layer has 641 simplified marker examples, 39 route references in dashed boxes and 11 street-name examples. Select a marker or list entry for the country and nearby place. Practice on a continent to identify a possible country, or inside a country to recall a place. Several answers may fit the same sign.</p>
 <p>Markers are original study drawings. Fonts, symbols, lettering, colors and proportions are simplified. A dashed box is an index label only. Dashed country initials stand for named streets in locations without a numbered example. The practice overview draws only from locations with illustrated markers. Area codes also offers the wider All countries option.</p>

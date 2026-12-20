@@ -1,0 +1,67 @@
+header{grid-template-columns:auto minmax(max-content,1fr) auto minmax(135px,242px) auto}
+#platePage{background:#f2f6f4;flex:1;color:#183435}
+.plateWrap{width:min(1510px,100%);padding:26px clamp(16px,3.2vw,48px) 44px;margin:auto}
+.plateIntro,.plateActions,#plateTools,.plateHead,.plateFoot{display:flex;align-items:center;gap:10px}
+.plateIntro{justify-content:space-between;flex-wrap:wrap;margin-bottom:19px}
+#plateTitle{font-size:clamp(24px,2.4vw,34px);letter-spacing:-1.1px}
+#plateKicker{margin-bottom:5px}
+.plateActions button{font-size:14px;padding:10px 16px;display:inline-flex;align-items:center;gap:7px}
+#blurPlates[aria-pressed=true]{background:#d4ebe0;color:#0d574b;border-color:#68a893}
+#plateBack,.plateFoot button{font-size:13px;border:0;background:none;color:#126459;padding:0;text-decoration:underline;text-underline-offset:3px}
+#plateBack{margin:0 0 17px;text-decoration:none}
+#plateTools{margin-bottom:19px;flex-wrap:wrap}
+#plateTools.singlePlate{display:none}
+#plateTools input,#plateTools select{padding:10px 12px;border:1px solid #c8d6d1;border-radius:9px;font-size:14px;background:white;height:43px}
+#plateTools input{flex:0 1 375px;width:100%}
+#plateCount{margin-left:auto;color:#4c6764;font-size:13px}
+#plateGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,405px),1fr));gap:16px}
+.plateCard,.plateRound{background:#fff;border-radius:14px;border:1px solid #d5e1dd;padding:18px 18px 16px;text-align:left;display:flex;flex-direction:column;gap:14px;min-width:0;box-shadow:0 2px 3px #20353104}
+button.plateCard:hover{border-color:#6ea899;background:#fff;box-shadow:0 4px 10px #2448320b}
+.plateHead{width:100%;gap:8px;flex-wrap:wrap}
+.plateHead strong{font-size:18px;letter-spacing:-.45px}
+.plateHead span{font-weight:450;font-size:12px;color:#55716a}
+.plateHead b{margin-left:auto;font-size:21px;color:#527d74;line-height:1}
+.platePair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:stretch;gap:1px;background:#dbe4e1;border-radius:9px;overflow:hidden;width:100%}
+.plateSlot{display:grid;grid-template-rows:1fr auto;background:#eef2f1;text-align:center;padding:11px 9px 9px;gap:6px;min-width:0}
+.plateSlot>span{font-size:10px;letter-spacing:1.4px;font-weight:650;text-transform:uppercase;color:#54716c}
+.plateSurface{display:grid;place-items:center;min-width:0;height:clamp(71px,6.2vw,94px)}
+.plateIllustration{width:100%;max-height:100%;height:auto;filter:drop-shadow(0 1px 1px #1c3a3928)}
+.plateSurface svg{width:100%;height:100%;min-width:0}
+.shortFront svg{max-width:74%}
+.fuzzy .plateIllustration{filter:blur(3.4px)}
+.fuzzy :is(.countryBook,.plateRound) .plateIllustration{filter:blur(6px)}
+.plateRound.revealed .plateIllustration{filter:none}
+.plateCard p,.plateRound p{font-size:13.5px;line-height:1.52;color:#435d5a;font-weight:400}
+.absentPlate{padding:8px 12px;border-radius:6px;border:1px dashed #a9bcb6;font-size:12px;color:#567069;font-weight:500}
+.plateFoot{margin-top:26px;font-size:13px;color:#526b65;flex-wrap:wrap}
+body:has(#platePage:not([hidden])){height:auto;display:block;background:#f2f6f4}
+@media(min-width:741px){body:has(#platePage:not([hidden])) header{position:sticky;top:0;z-index:5}}
+.plateWrap:has(.countryBook),.plateWrap:has(#plateQuiz:not([hidden])){max-width:1120px}
+#plateGrid.countryBook{grid-template-columns:minmax(0,1fr);max-width:1030px}
+.countryBook .plateCard,.plateRound{padding:clamp(16px,2.5vw,32px);gap:20px}
+:is(.countryBook,.plateRound) .plateSurface{height:clamp(90px,16vw,198px)}
+:is(.countryBook,.plateRound) .plateSlot{padding:20px clamp(12px,2vw,28px) 14px;gap:12px}
+:is(.countryBook,.plateRound) p{font-size:16px}
+.plateRound{max-width:940px;text-align:center;margin:30px auto;align-items:center}
+.plateRound h3{margin:0;font-size:clamp(21px,2.5vw,30px);letter-spacing:-.7px}
+.plateRound .eyebrow{margin:0}
+.plateRound button{padding:12px 25px}
+@media(max-width:1070px){.layers button{padding:7px 9px}header{gap:7px;padding-inline:12px}header #scope{width:154px}header #about{font-size:12px;padding:7px}}
+@media(max-width:1010px){header #about{display:none}#about2{display:block!important}header{grid-template-columns:auto 1fr 152px 157px}}
+@media(min-width:741px) and (max-width:849px){header{grid-template-columns:auto 1fr 133px 133px}header #scope{width:133px}.layers button{font-size:12px;padding:7px}#picker{font-size:12px}}
+@media(max-width:740px){
+ header{display:grid;grid-template-columns:1fr 1fr;padding:10px 12px;gap:8px}
+ header #about{display:block!important;padding:6px 9px;font-size:12px}
+ #about2{display:none!important}
+ header #scope,header #picker{width:100%;grid-row:3}
+ header nav{grid-row:4}
+ .layers{grid-row:2;grid-column:1/-1;width:100%}.layers button{flex:1;font-size:13px;padding:7px 4px}
+ .plateWrap{padding:19px 13px 40px}.plateIntro{margin-bottom:14px;gap:14px}.plateCard{padding:14px;gap:12px}
+ #plateTools{gap:8px;margin-bottom:12px}#plateTools input{flex:1 1 100%;font-size:16px}#plateTools select{flex:0 1 65%;font-size:13px}
+ .plateActions button{font-size:13px;padding:8px 13px}#plateCount{font-size:12px}.plateSlot{padding:7px 6px}
+ .plateRound{margin:14px 0}.plateHead strong{font-size:17px}.plateSurface{height:clamp(60px,18vw,99px)}
+ :is(.countryBook,.plateRound) .platePair{grid-template-columns:1fr}
+ :is(.countryBook,.plateRound) .plateSurface{height:clamp(83px,26vw,148px)}
+ :is(.countryBook,.plateRound) .plateSlot{padding:12px;gap:6px}
+ :is(.countryBook,.plateRound) p{font-size:14px}
+}

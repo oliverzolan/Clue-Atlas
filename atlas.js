@@ -19,7 +19,7 @@ const total=geo.reduce((v,c)=>v+M[c][4].length,0),nr=geo.filter(c=>M[c][4].lengt
 $('total').textContent=geo.length+' countries and territories have international codes. '+nr+' have domestic examples, with '+nfmt(total)+' entries in all. This is a study collection, not an exhaustive numbering directory.';
 for(const link of $('docs').querySelectorAll('a')){link.target='_blank';link.rel='noopener'}
 const markerCache=new Map();
-let road=true,roadQ=null,roadLast='',revealed=false;
+let plates=false,road=true,roadQ=null,roadLast='',revealed=false;
 const plain=r=>['name','ref'].includes(r[6]);
 const roadKind=r=>r[6]==='name'?'Street name':r[6]==='ref'?'Route reference':r[7].length?'Mapped section':'Example location';
 function marker(r){
@@ -87,16 +87,25 @@ const roadImg=(r,cl='')=>{const img=marker(r).cloneNode();img.alt=r[0];img.class
 const placeOf=r=>M[r[5]][0], rand=a=>a[Math.floor(Math.random()*a.length)];
 function studyLayer(next){
  const old=C;
- road=next;$('compare').hidden=!road;
- $('highways').setAttribute('aria-pressed',road);$('phones').setAttribute('aria-pressed',!road);
- $('scope').querySelector('[value=all]').disabled=road;
- if(road&&$('scope').value==='all')$('scope').value='explorer';
+ plates=next==='plates';
+ road=next===true;
+ document.querySelector('main').hidden=plates;
+ $('platePage').hidden=!plates;
+ $('plateTab').setAttribute('aria-pressed',plates);
+ $('compare').hidden=!road;
+ const anchor=plates?'#plates':road?'#highways':'#area-codes';
+ if(location.hash!==anchor&&(plates||location.hash))history.replaceState(null,'',anchor);
+ window.scrollTo(0,0);
+ $('highways').setAttribute('aria-pressed',road);$('phones').setAttribute('aria-pressed',!road&&!plates);
+ $('scope').querySelector('[value=all]').disabled=road||plates;
+ if((road||plates)&&$('scope').value==='all')$('scope').value='explorer';
  $('canvas').setAttribute('aria-label',(road?'Highway marker':'Phone code')+' map. Zoom with plus or minus, pan with arrow keys or choose a location from the list.');
  $('search').setAttribute('aria-label',road?'Search for a route, country or place':'Search for a code or place');
  $('roadCard').hidden=true;$('roadTest').hidden=true;
  $('local').hidden=road;$('names').textContent='Places';
  applyScope();openCountry(pool.includes(old)?old:'')
 }
+$('plateTab').onclick=()=>studyLayer('plates');
 $('phones').onclick=()=>studyLayer(false);$('highways').onclick=()=>studyLayer(true);
 function roadOpen(c){
  C=c;zones=[];rows=(C?[C]:pool).flatMap(k=>roadData[k][1]);$('picker').value=C;
@@ -239,7 +248,7 @@ function applyScope(){
  localRows=allLocalRows.filter(r=>pool.includes(r[5]));
  for(const r of worldRows)if(sampleOnly(r[5]))localRows.push([...r.slice(0,6),'']);
  $('picker').replaceChildren(new Option('Choose location…',''));
- for(const c of pool)$('picker').append(new Option(road?M[c][0]:M[c][0]+'  +'+M[c][1]+(sampleOnly(c)?'  · national':''),c))
+ for(const c of pool)$('picker').append(new Option(road||plates?M[c][0]:M[c][0]+'  +'+M[c][1]+(sampleOnly(c)?'  · national':''),c))
 }
 function chooseRegion(view){$('scope').value=view;applyScope();openCountry('')}
 $('scope').onchange=()=>chooseRegion($('scope').value);
@@ -254,11 +263,12 @@ function fit(){let [l,t,r,b]=[-180,proj(0,81)[1],180,proj(0,-56)[1]];
 if(activeRegion()){const [west,south,east,north]=continentBounds[region];[l,t]=proj(west,north);[r,b]=proj(east,south)}
 if(C){const q=land.find(v=>v.c===C);if(frames[C]){const [a,z,k,h]=frames[C];[l,t]=proj(a,h);[r,b]=proj(k,z)}else if(q&&q.hi>q.lo){l=q.lo;r=q.hi;t=q.top;b=q.end}else{let [x,y]=proj(...M[C][2]);l=x-1;r=x+1;t=y-1;b=y+1}}
 base=scale=Math.min((W-(W<500?32:62))/Math.max(.02,r-l),(H-118)/Math.max(.02,b-t));ox=W/2-(l+r)/2*scale;oy=H/2+11-(b+t)/2*scale;render()}
-function resize(){const rect=canvas.getBoundingClientRect();W=rect.width;H=rect.height;ratio=Math.min(2,window.devicePixelRatio||1);canvas.width=W*ratio;canvas.height=H*ratio;fit();if(sel)panTo(sel);else if(mode==='recall'&&(road?revealed:quiz))panTo(road?roadQ:quiz)}
+function resize(){if(plates)return;const rect=canvas.getBoundingClientRect();W=rect.width;H=rect.height;ratio=Math.min(2,window.devicePixelRatio||1);canvas.width=W*ratio;canvas.height=H*ratio;fit();if(sel)panTo(sel);else if(mode==='recall'&&(road?revealed:quiz))panTo(road?roadQ:quiz)}
 function render(){if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;paint()})}}
 function visible(g){return g.hi*scale+ox>=0&&g.lo*scale+ox<=W&&g.top*scale+oy<=H&&g.end*scale+oy>=0}
 function fill(g,bg,stroke,l){ctx.fillStyle=bg;ctx.fill(g.p,'evenodd');ctx.lineWidth=l/scale;ctx.strokeStyle=stroke;ctx.stroke(g.p)}
 function paint(){
+if(plates)return;
 ctx.setTransform(ratio,0,0,ratio,0,0);ctx.clearRect(0,0,W,H);ctx.save();ctx.translate(ox,oy);ctx.scale(scale,scale);ctx.lineJoin='round';
 ctx.lineWidth=.6/scale;ctx.strokeStyle='#d8e8ec';ctx.beginPath();for(let i=-180;i<=180;i+=15){ctx.moveTo(i,-150);ctx.lineTo(i,150)}for(let i=-75;i<=75;i+=15){let y=proj(0,i)[1];ctx.moveTo(-180,y);ctx.lineTo(180,y)}ctx.stroke();
 if(road)return roadPaint();
@@ -371,7 +381,7 @@ function nextRound(){
  const pick=options.length>1?options.filter(v=>v!==quiz):options;
  quiz=pick[Math.floor(Math.random()*pick.length)];answer=false;fit();if(quiz)panTo(quiz);panel()
 }
-function openCountry(c){$('tip').hidden=true;if(road)return roadOpen(c);
+function openCountry(c){$('tip').hidden=true;if(plates){C=c;$('picker').value=c;plateBook.open();return}if(road)return roadOpen(c);
  C=c;rows=C?M[C][4]:worldRows;zones=C?countryZones(C):[];
  $('picker').value=C;$('tip').hidden=true;
  for(const b of $('nav').children)b.classList.toggle('on',b.dataset.view===(region||'explorer')&&!C)
@@ -458,4 +468,4 @@ canvas.onpointermove=e=>{
 canvas.onpointerleave=()=>$('tip').hidden=true;
 canvas.onpointercancel=e=>{pointers.delete(e.pointerId);moved=true};
 canvas.onpointerup=e=>{pointers.delete(e.pointerId);if(!moved&&mode!=='recall'){const r=hit(e.offsetX,e.offsetY);if(r)select(r);else if(sel)resetFilters()}$('tip').hidden=true};
-new ResizeObserver(resize).observe(canvas);resize();$('scope').value='Europe';studyLayer(true);
+new ResizeObserver(resize).observe(canvas);resize();$('scope').value='Europe';studyLayer(location.hash==='#plates'?'plates':location.hash!=='#area-codes');
