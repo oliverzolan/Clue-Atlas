@@ -1,0 +1,231 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Clue Atlas · Highways &amp; area codes</title>
+<meta name="description" content="Study highway signs, route numbers and telephone area codes on an interactive world map. Compare signs and practice by country or continent.">
+<link rel="stylesheet" href="./atlas.css">
+<script defer src="./data/phone.js"></script>
+<script defer src="./data/highways.js"></script>
+<script defer src="./atlas.js"></script>
+</head><body>
+<header>
+<h1><svg viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="10" fill="#124f48"/><g stroke="#c9f7da" stroke-width="1.4" fill="none"><circle cx="18" cy="18" r="12"/><ellipse cx="18" cy="18" rx="5.6" ry="12"/><path d="M6 18h24M8 11.5q10 5 20 0M8 24.5q10-5 20 0"/></g><circle cx="27" cy="9" r="4.5" fill="#fcd06d" stroke="#124f48" stroke-width="1.8"/></svg>Clue Atlas</h1>
+<div class="layers"><button id="highways" aria-pressed="true">Highways</button><button id="phones" aria-pressed="false">Area codes</button></div>
+<nav id="nav" aria-label="Continents"><button data-view="explorer">World</button><button data-view="Europe">Europe</button><button data-view="South America">South America</button><button data-view="Asia">Asia</button><button data-view="Africa">Africa</button><button data-view="North America">North America</button><button data-view="Oceania">Oceania</button></nav>
+<select id="scope" aria-label="Map coverage"><option value="explorer">GeoGuessr Explorer</option><option value="Europe">Europe</option><option value="South America">South America</option><option value="Asia">Asia</option><option value="Africa">Africa</option><option value="North America">North America</option><option value="Oceania">Oceania</option><option value="all">All countries</option></select><select id="picker" aria-label="Select country or territory"></select><button id="about">Sources &amp; coverage</button></header>
+<main>
+<div class="map" id="map">
+<canvas id="canvas" tabindex="0" aria-label="Phone code map. Use plus or minus to zoom, arrow keys to pan, or select a location from the list."></canvas>
+<div class="modes"><button id="labels" aria-pressed="true">Codes</button><button id="local" aria-pressed="false">Local</button><button id="compare">Sign guide</button><button id="names" aria-pressed="false">Places</button><button id="recall" aria-pressed="false">Practice</button></div>
+<div class="tools"><button id="plus" aria-label="Zoom in">+</button><button id="minus" aria-label="Zoom out">−</button><button id="fit" aria-label="Fit map"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 7V2H7 M11 2H16V7 M16 11V16H11 M7 16H2V11"/></svg></button></div>
+<div id="tip" hidden></div><div class="foot"><span id="hint"></span><span>Drag to pan · Scroll to zoom</span></div>
+</div>
+<aside><div class="panel">
+<div class="eyebrow" id="level"></div><div class="title"><h2 id="title"></h2><span id="cc" class="cc"></span></div>
+<p class="desc" id="desc"></p><div id="quick"></div><div id="example" hidden></div><div class="swatches" id="groups"></div>
+<div id="roadCard" hidden></div><div id="roadTest" hidden aria-live="polite"></div><div id="focus" hidden aria-live="polite"></div>
+<input type="search" id="search" placeholder="Search by area code or place" aria-label="Search by area code or place" autocomplete="off">
+</div><div id="info"><span id="count"></span><button id="clear" hidden>Clear selection</button></div>
+<div id="list"></div>
+<div class="bottom"><span id="stats"></span><button id="about2" style="display:none">Sources</button><button class="solid" id="back">World map</button></div></aside></main>
+<dialog id="gallery"><div class="ghead"><button id="galleryClose" autofocus>Close</button><h2 id="galleryTitle"></h2><p id="galleryDesc"></p><input type="search" placeholder="Find a place or route" aria-label="Find a place or route" id="gallerySearch"></div><div id="galleryItems"></div></dialog><dialog id="docs"><button id="close">Close</button><h2>Reading the atlas</h2>
+<h3>Highways and street names</h3>
+<p>All 117 Explorer locations have a road clue. The highway layer has 641 simplified marker examples, 39 route references in dashed boxes and 11 street-name examples. Select a marker or list entry for the country and nearby place. Practice on a continent to identify a possible country, or inside a country to recall a place. Several answers may fit the same sign.</p>
+<p>Markers are original study drawings. Fonts, symbols, lettering, colors and proportions are simplified. A dashed box is an index label only. Dashed country initials stand for named streets in locations without a numbered example. The practice overview draws only from locations with illustrated markers. Area codes also offers the wider All countries option.</p>
+<p>Positions are approximate. Lines show selected sections from <a href="https://www.naturalearthdata.com/downloads/10m-cultural-vectors/roads/">Natural Earth roads</a>, matched by route attributes and country. Orange highlights a selected route. Many pins have no line. Historic map data can have gaps, obsolete numbers, or mismatched segments. A location along a route is a study example, never an exact sign position. This atlas is for recognition practice.</p>
+<p>Visual references include <a href="https://metatlas.cc/guides/infrastructure/route-numbers">Metatlas</a>, the <a href="https://en.wikipedia.org/wiki/Highway_shield">highway shield comparison</a> and the <a href="https://mutcd.fhwa.dot.gov/pdfs/11th_Edition/mutcd11thedition.pdf">US MUTCD</a>. Compare <a href="https://www.gov.uk/government/publications/know-your-traffic-signs">UK signs</a>, <a href="https://www.mlit.go.jp/road/sign/numbering/en/about/index.html">Japanese expressway numbering</a>, <a href="https://www.gov.br/dnit/pt-br/assuntos/noticias/entenda-como-funciona-a-nomenclatura-das-rodovias-federais">Brazilian federal roads</a> and <a href="https://mopc.gov.py/wp-content/uploads/2024/03/MAPA_PY_CORTE-dic-2023.pdf">Paraguay’s route map</a>. Additional examples use <a href="https://moit.gov.bt/wp-content/uploads/2026/03/Road-Classification-and-Network-Information-of-Bhutan-2025-1.pdf">Bhutan</a>, <a href="https://dor.gov.np/uploads/publication/publication_1641726118.pdf">Nepal</a>, <a href="https://kenha.co.ke/mombasa-nairobi-expressway-a8-e/">Kenya</a> and <a href="https://rtdc.gov.mn/зам-гүүрийн-паспортын-мэдээлэл/">Mongolia</a>.</p>
+<h3>Area codes</h3><p id="total"></p><p>The default filter follows the 117 entries listed in <a href="https://www.geoguessr.com/explorer">GeoGuessr Explorer</a>. Switch to All countries for the broader dataset. Different game modes and community maps use different location pools. Gray countries outside the selected pool are inactive.</p>
+<h3>Which numbers matter?</h3>
+<p>A plus sign marks an international calling code. Select a country for domestic area codes or regional number prefixes. Leading zeros are shown in many local formats, such as 03 in Tokyo. Brazil shows two-digit DDDs. Russia and Kazakhstan omit the domestic 8. Some countries share a calling code.</p>
+<p>Start with local shop signs. National companies, mobile phones, toll-free lines, overlays and number portability can all point you elsewhere. A dot is a study example. Several codes can serve the same place. Use the list to find overlapping labels and areas outside the initial view.</p>
+<h3>How to study a continent</h3>
+<p>Choose any of the six Explorer regions in the menu. Local displays domestic prefixes across borders. Pale labels with + signs give a country clue where there is no mapped local split. Codes with a plus sign are international. Practice uses the last map view, with countries sampled evenly for regional questions.</p>
+<p>Colors group related digits within each numbering plan. For example, Colombia uses the final digit of 60X, while the Japanese map skips the leading zero. Some countries have multiple prefixes for the same place. Search or zoom for overlapping labels. Masked national examples come from fixed-line formatting metadata. They illustrate one possible sign and do not locate a region.</p>
+<h3>Dialing areas and regional sources</h3>
+<p><b>Germany and Austria</b> use simplified telephone boundaries from the <a href="https://www.bundesnetzagentur.de/DE/Fachthemen/Telekommunikation/Nummerierung/ONRufnr/Einteilung_ONB/start.html">Bundesnetzagentur</a> (2026 geometry) and <a href="https://www.rtr.at/TKP/was_wir_tun/telekommunikation/nummerierung/rechtlicheGrundlagen/KEM-V2009/L/KEMV2009Ortsnetze.de.html">Austria’s RTR</a> (KEM-V 2009). The Austrian layer reflects the published historical file. Thin outlines appear as you zoom in.</p>
+<p><b>South America</b> uses province or department groups for <a href="https://normograma.crcom.gov.co/crc/compilacion/docs/circular_crc_0127_2020.htm">Colombia</a>, <a href="https://www.arcotel.gob.ec/wp-content/uploads/2016/03/plan-tecnico-fundamental-de-numeracion-ptfn.pdf">Ecuador</a>, <a href="https://www.itu.int/dms_pub/itu-t/opb/sp/T-SP-OB.752-2001-PDF-E.pdf">Bolivia</a> and <a href="https://www.itu.int/dms_pub/itu-t/opb/sp/T-SP-OB.780-2003-PDF-E.pdf">Peru</a>. These are broad administrative matches. Local exceptions and changes are possible.</p>
+<p>Argentina’s 300 area codes use <a href="https://www.enacom.gob.ar/indicativos-interurbanos_p143">ENACOM</a> and approximate town locations matched to <a href="https://infra.datos.gob.ar/georef/localidades.json">Argentina’s Georef</a> and GeoNames. Additional examples use <a href="https://sedeco.gov.py/municipios-adheridos/">Paraguayan municipality contacts</a>, <a href="https://www.subtel.gob.cl/images/stories/articles/subtel/asocfile/flyer_ldn.pdf">Chile’s Subtel</a> and <a href="https://www.gub.uy/unidad-reguladora-servicios-comunicaciones/sites/unidad-reguladora-servicios-comunicaciones/files/2018-11/Plan%20t%C3%A9cnico%20fundamental%20-%20Numeraci%C3%B3n.pdf">Uruguay’s numbering plan</a>. For Uruguay, interior labels show local prefixes starting with 4.</p>
+<h3>Other map layers</h3>
+<p><b>Brazil</b> groups municipalities by DDD using <a href="https://www.anatel.gov.br/dadosabertos/PDA/Codigo_Nacional/PGCN.csv">Anatel's PGCN</a> and <a href="https://servicodados.ibge.gov.br/api/docs/malhas?versao=3">IBGE boundaries</a>. Five unmatched municipalities were assigned individually. Lines are simplified and reflect the source vintages.</p>
+<p><b>United States</b> uses the <a href="https://reports.nanpa.com/public/npa_report.csv">NANPA geographic code report</a> and a simplified <a href="https://services.arcgis.com/P3ePLMYs2RVChkJx/arcgis/rest/services/USA_Telephone_Area_Codes/FeatureServer/0">US telephone area layer</a> from Esri, TomTom North America, Pitney Bowes Software and iconectiv. Older boundaries can overlap or omit recent overlays. Only one color shows at a time. Select a code to bring it forward.</p>
+<p><b>Other countries</b> use administrative outlines for study. Shading represents one example prefix per province, usually a major mapped place, or a broad regional association. Several codes can occur within one color. Unshaded areas have no assigned example. These lines do not establish phone service boundaries. <a href="https://www.arcep.fr/la-regulation/grands-dossiers-thematiques-transverses/la-numerotation.html">France's five zones</a> are historical.</p>
+<h3>Data and limitations</h3>
+<p>Additional examples include <a href="https://www.itu.int/dms_pub/itu-t/opb/sp/T-SP-OB.1309-2025-OAS-PDF-E.pdf">Oman</a>, <a href="https://www.acma.gov.au/choose-your-phone-number">Australia</a> and <a href="https://faq.japan-travel.jnto.go.jp/en/plan/telephone/">Japan</a>.</p><p>Derived from <a href="https://pypi.org/project/phonenumbers/">phonenumbers 9.0.45</a> (Google libphonenumber metadata), supplemented with selected place examples. The atlas includes both area codes and narrower local exchange prefixes. Automated name matching can confuse places with similar names. Partial coverage is expected. Missing data does not mean a country has no regional numbers.</p>
+<p>Geography from <a href="https://www.naturalearthdata.com/">Natural Earth</a> and <a href="https://www.geonames.org/">GeoNames</a> via geonamescache, adapted under <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. Boundaries are generalized. The world view includes places beyond GeoGuessr's rotating map pools. Independent study aid, December 2026.</p>
+<details><summary>Numbering data license</summary><pre>                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      &quot;License&quot; shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      &quot;Licensor&quot; shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      &quot;Legal Entity&quot; shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      &quot;control&quot; means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      &quot;You&quot; (or &quot;Your&quot;) shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      &quot;Source&quot; form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      &quot;Object&quot; form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      &quot;Work&quot; shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      &quot;Derivative Works&quot; shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      &quot;Contribution&quot; shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, &quot;submitted&quot;
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as &quot;Not a Contribution.&quot;
+
+      &quot;Contributor&quot; shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a &quot;NOTICE&quot; text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an &quot;AS IS&quot; BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+</pre></details></dialog>
+</body></html>
